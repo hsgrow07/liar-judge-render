@@ -11,6 +11,6 @@ for (let a = start, i = Math.floor(a / chunk); a < end; a += chunk, i++) {
   const out = `../parts/part_${String(i).padStart(4,'0')}.ts`;
   if (fs.existsSync(out) && fs.statSync(out).size > 10000) continue;
   const props = JSON.stringify({samples, shutter: 0.5, sound: false});
-  execSync(`npx remotion render /tmp/bundle Film ${out} --frames=${a}-${b} --gl=swangle --concurrency=4 --scale=1.5 --codec=h264-ts --x264-preset=veryfast --crf=17 --muted --image-format=jpeg --jpeg-quality=90 --props='${props}' --timeout=600000 --log=error`, {cwd: 'liar-cant-judge', stdio: 'inherit'});
+  execSync(`npx remotion render /tmp/bundle Film ${out} --frames=${a}-${b} --gl=swangle --concurrency=2 --scale=1.5 --codec=h264-ts --x264-preset=veryfast --crf=17 --muted --image-format=jpeg --jpeg-quality=90 --props='${props}' --timeout=600000 --log=error`, {cwd: 'liar-cant-judge', stdio: 'inherit'});
   console.log(`shard ${shard} chunk ${i} done`);
 }
