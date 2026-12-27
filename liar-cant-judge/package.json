@@ -1,0 +1,20 @@
+{
+  "name": "liar-cant-judge",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "studio": "remotion studio src/index.jsx",
+    "draft": "remotion render src/index.jsx Film out/draft.mp4 --props=draft.json",
+    "render": "remotion render src/index.jsx Film out/liar-cant-judge-1080p.mp4 --scale=1.5",
+    "render:720": "remotion render src/index.jsx Film out/liar-cant-judge-720p.mp4"
+  },
+  "dependencies": {
+    "remotion": "4.0.551",
+    "@remotion/cli": "4.0.551",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "three": "0.188.0",
+    "@fontsource/amiri": "5.3.1",
+    "@fontsource/noto-nastaliq-urdu": "^5.2.5"
+  }
+}

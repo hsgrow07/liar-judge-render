@@ -1,0 +1,47 @@
+name: Render Liar Judge
+on:
+  workflow_dispatch:
+    inputs:
+      fps: {description: 'FPS', default: '60'}
+      samples: {description: 'Motion blur samples', default: '8'}
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 20, cache: npm, cache-dependency-path: liar-cant-judge/package-lock.json}
+      - name: Install deps and bundle
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libpango-1.0-0 libcairo2 libasound2 libxshmfence1 > /dev/null
+          cd liar-cant-judge && npm ci --no-audit --no-fund && npx remotion browser ensure && npx remotion bundle src/index.jsx --out-dir=/tmp/bundle
+      - name: Patch FPS if needed
+        if: inputs.fps != '60'
+        run: sed -i "s/const FPS=60/const FPS=${{ inputs.fps }}/" liar-cant-judge/src/index.jsx && cd liar-cant-judge && npx remotion bundle src/index.jsx --out-dir=/tmp/bundle
+      - name: Render shard
+        env: {SHARD: '${{ matrix.shard }}', SHARDS: '20', FPS: '${{ inputs.fps }}', SAMPLES: '${{ inputs.samples }}'}
+        run: node scripts/render_shard.mjs
+      - uses: actions/upload-artifact@v4
+        with: {name: 'parts-${{ matrix.shard }}', path: parts/, retention-days: 7}
+  assemble:
+    needs: render
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'parts-*', path: allparts, merge-multiple: true}
+      - name: Assemble final
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+          ls allparts | sort | sed "s|^|file '$PWD/allparts/|;s|$|'|" > list.txt
+          wc -l list.txt
+          ffmpeg -nostdin -y -loglevel error -f concat -safe 0 -i list.txt -c copy v.mp4
+          ffmpeg -nostdin -y -loglevel error -i v.mp4 -i liar-cant-judge/public/mix.m4a -filter_complex "[1:a]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,apad=whole_dur=204.4,atrim=0:204.4[a]" -map 0:v -map "[a]" -c:v copy -c:a aac -b:a 320k -movflags +faststart liar-cant-judge-1080.mp4
+          ffprobe -v error -select_streams v:0 -show_entries stream=width,height,r_frame_rate,nb_frames -show_entries format=duration,size -of default=nw=1 liar-cant-judge-1080.mp4
+      - uses: actions/upload-artifact@v4
+        with: {name: 'liar-cant-judge-final', path: liar-cant-judge-1080.mp4, retention-days: 14}
