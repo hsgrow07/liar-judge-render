@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]
+        shard: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -24,7 +24,7 @@ jobs:
         if: inputs.fps != '60'
         run: sed -i "s/const FPS=60/const FPS=${{ inputs.fps }}/" liar-cant-judge/src/index.jsx && cd liar-cant-judge && npx remotion bundle src/index.jsx --out-dir=/tmp/bundle
       - name: Render shard
-        env: {SHARD: '${{ matrix.shard }}', SHARDS: '20', FPS: '${{ inputs.fps }}', SAMPLES: '${{ inputs.samples }}'}
+        env: {SHARD: '${{ matrix.shard }}', SHARDS: '60', FPS: '${{ inputs.fps }}', SAMPLES: '${{ inputs.samples }}'}
         run: node scripts/render_shard.mjs
       - uses: actions/upload-artifact@v4
         with: {name: 'parts-${{ matrix.shard }}', path: parts/, retention-days: 7}
